@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>눈치맵 - 지금 거기 붐빌까?</title>
+<meta name="description" content="목적지만 입력하면 지금 그곳이 얼마나 붐비는지, 얼마나 기다려야 하는지, 현장 분위기까지 한눈에. 붐비기 전에 움직이세요." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👀</text></svg>" />
+
+<!-- Open Graph / LinkedIn card -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="눈치맵" />
+<meta property="og:title" content="눈치맵 - 지금 거기 붐빌까?" />
+<meta property="og:description" content="에버랜드 지금 사람 많을까? 이 맛집 웨이팅 긴가? 목적지만 입력하면 실시간 혼잡도와 대기, 현장 사진까지 한눈에." />
+<meta property="og:url" content="https://hyojunguy.github.io/nunchi-map-landing/" />
+<meta property="og:image" content="https://hyojunguy.github.io/nunchi-map-landing/assets/og-banner.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="눈치맵 - 지금 거기 붐빌까?" />
+<meta name="twitter:description" content="실시간 혼잡도 + 대기 + 현장 사진을 한눈에. 붐비기 전에 움직이세요." />
+<meta name="twitter:image" content="https://hyojunguy.github.io/nunchi-map-landing/assets/og-banner.png" />
+
+<style>
+  :root{
+    --bg:#f7f8fa; --surface:#ffffff; --ink:#141a24; --muted:#5b6675; --faint:#8b95a4;
+    --line:#e7eaef; --accent:#0f9d8f; --accent-ink:#0a7a70; --accent-soft:#e6f6f4;
+    --easy:#22c55e; --ok:#eab308; --busyish:#f97316; --busy:#ef4444;
+    --shadow:0 1px 2px rgba(20,26,36,.04), 0 8px 24px rgba(20,26,36,.06);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1117; --surface:#161b22; --ink:#e8ecf1; --muted:#9aa5b1; --faint:#6e7a88;
+      --line:#232a33; --accent:#2dd4bf; --accent-ink:#5eead4; --accent-soft:#123634;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans KR",sans-serif;
+    line-height:1.6; letter-spacing:-.01em; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:0 20px}
+  a{color:inherit}
+  .accent{color:var(--accent-ink)}
+  .eyebrow{display:inline-block; font-size:13px; font-weight:700; letter-spacing:.02em;
+    color:var(--accent-ink); background:var(--accent-soft); padding:6px 12px; border-radius:999px}
+  h1{font-size:clamp(30px,7vw,52px); line-height:1.12; letter-spacing:-.03em; margin:18px 0 14px; font-weight:800}
+  h2{font-size:clamp(22px,4.5vw,30px); line-height:1.2; letter-spacing:-.02em; margin:0 0 10px; font-weight:800}
+  .sub{font-size:clamp(16px,2.6vw,19px); color:var(--muted); max-width:34em}
+  section{padding:56px 0; border-top:1px solid var(--line)}
+  section:first-of-type{border-top:0}
+
+  /* hero */
+  .hero{padding:clamp(48px,9vw,84px) 0 40px}
+  .cta-row{display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:26px}
+  .btn{appearance:none; border:0; cursor:pointer; font:inherit; font-weight:700;
+    border-radius:12px; padding:15px 22px; min-height:52px; display:inline-flex; align-items:center; gap:9px;
+    transition:transform .15s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, background .2s, opacity .2s}
+  .btn-primary{background:var(--accent); color:#04211e; box-shadow:0 6px 18px rgba(15,157,143,.35)}
+  .btn-primary:hover{transform:translateY(-1px); box-shadow:0 10px 26px rgba(15,157,143,.45)}
+  .btn-primary:active{transform:scale(.98)}
+  .btn-primary[disabled]{cursor:default; opacity:1}
+  .btn-ghost{background:transparent; color:var(--ink); border:1px solid var(--line)}
+  .btn-ghost:hover{background:var(--surface)}
+  .count{font-size:14px; color:var(--muted); margin-top:14px; min-height:20px}
+  .count b{color:var(--accent-ink)}
+
+  /* congestion chips */
+  .legend{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px}
+  .chip{font-size:13px; font-weight:700; padding:5px 11px; border-radius:999px; color:#08130f}
+  .chip.easy{background:var(--easy)} .chip.ok{background:var(--ok)} .chip.bi{background:var(--busyish); color:#fff} .chip.busy{background:var(--busy); color:#fff}
+
+  /* grids */
+  .grid{display:grid; gap:16px; margin-top:26px}
+  @media(min-width:720px){ .grid.cols-3{grid-template-columns:repeat(3,1fr)} .grid.cols-2{grid-template-columns:1.1fr .9fr} }
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow)}
+  .card .ico{font-size:26px; line-height:1}
+  .card h3{margin:12px 0 6px; font-size:18px; letter-spacing:-.01em}
+  .card p{margin:0; color:var(--muted); font-size:15px}
+  .pain{font-size:17px; font-weight:600}
+  .pain span{color:var(--faint); font-weight:500; display:block; font-size:14px; margin-top:2px}
+
+  /* steps */
+  .steps{counter-reset:s; display:grid; gap:14px; margin-top:24px}
+  @media(min-width:720px){ .steps{grid-template-columns:repeat(3,1fr)} }
+  .step{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px}
+  .step::before{counter-increment:s; content:counter(s); display:inline-flex; align-items:center; justify-content:center;
+    width:30px; height:30px; border-radius:9px; background:var(--accent-soft); color:var(--accent-ink); font-weight:800; margin-bottom:10px}
+  .step h3{margin:0 0 4px; font-size:16px} .step p{margin:0; color:var(--muted); font-size:14px}
+
+  /* proof / phone */
+  .proof{display:grid; gap:26px; align-items:center}
+  @media(min-width:720px){ .proof{grid-template-columns:.85fr 1.15fr} }
+  .phone{justify-self:center; width:clamp(220px,72vw,270px); background:var(--surface);
+    border:1px solid var(--line); border-radius:34px; padding:12px; box-shadow:var(--shadow)}
+  .phone img{width:100%; display:block; border-radius:22px; border:1px solid var(--line)}
+  .proof figcaption{color:var(--faint); font-size:13px; text-align:center; margin-top:10px}
+
+  .note{background:var(--accent-soft); border:1px solid color-mix(in srgb,var(--accent) 25%,transparent); border-radius:var(--radius); padding:22px}
+  .note h2{font-size:20px}
+  .note p{margin:8px 0 0; color:var(--muted); font-size:15px}
+
+  footer{border-top:1px solid var(--line); padding:34px 0 56px; color:var(--faint); font-size:13px}
+  footer .tag{display:inline-block; margin-top:6px}
+
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">실험적 컨셉 · 수요 검증 중</span>
+    <h1>지금 거기, <span class="accent">붐빌까?</span></h1>
+    <p class="sub">목적지만 입력하면 그곳이 지금 얼마나 붐비는지, 얼마나 기다려야 하는지, 현장 분위기까지 한눈에. 도착해서 후회하지 말고, 붐비기 전에 움직이세요.</p>
+    <div class="cta-row">
+      <button id="interest" class="btn btn-primary">👀 관심있어요</button>
+      <a id="share" class="btn btn-ghost" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fhyojunguy.github.io%2Fnunchi-map-landing%2F" target="_blank" rel="noopener">링크드인에 공유</a>
+    </div>
+    <div class="count" id="count" aria-live="polite"></div>
+    <div class="legend" aria-hidden="true">
+      <span class="chip easy">여유</span><span class="chip ok">보통</span><span class="chip bi">약간 붐빔</span><span class="chip busy">붐빔</span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>이런 순간, 있잖아요</h2>
+    <p class="sub">가기 전에 알았으면 좋았을 텐데.</p>
+    <div class="grid cols-3">
+      <div class="card"><div class="ico">🎢</div><p class="pain">"에버랜드 지금 사람 많나?"<span>몇 시간 기다릴지 모르고 출발</span></p></div>
+      <div class="card"><div class="ico">🍜</div><p class="pain">"이 맛집 웨이팅 긴가?"<span>가봐야 아는 대기 줄</span></p></div>
+      <div class="card"><div class="ico">🔥</div><p class="pain">"핫플 어디가 지금 뜨지?"<span>한발 늦게 도착하는 곳</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>눈치맵이 하는 일</h2>
+    <p class="sub">흩어진 실시간 신호를 한 화면에 모읍니다.</p>
+    <div class="grid cols-3">
+      <div class="card">
+        <div class="ico">🗺️</div><h3>실시간 혼잡도 지도</h3>
+        <p>여유 · 보통 · 약간 붐빔 · 붐빔을 색으로. 공공 실시간 인구 데이터를 지도 위에 바로 얹어 한눈에 봅니다.</p>
+      </div>
+      <div class="card">
+        <div class="ico">📈</div><h3>'지금 뜨는 곳' 랭킹</h3>
+        <p>단순히 붐비는 곳이 아니라 혼잡도가 빠르게 오르는 곳(상승 기울기)을 잡아냅니다. 늘 사람 많은 곳과 지금 막 뜨는 곳은 다르니까요.</p>
+      </div>
+      <div class="card">
+        <div class="ico">📸</div><h3>현장 제보 (눈치게임)</h3>
+        <p>도착한 사람이 현장 사진과 대기 줄을 올리면 포인트. 지도로는 안 잡히는 진짜 현장 분위기를 서로 채웁니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <figure class="proof" style="margin:0">
+      <div>
+        <div class="phone"><img src="assets/app-screenshot.png" alt="눈치맵 프로토타입 화면: 실시간 혼잡도와 '지금 뜨는 곳' 목록" loading="lazy" /></div>
+        <figcaption>실제 동작 화면 (프로토타입)</figcaption>
+      </div>
+      <div>
+        <h2>말로만 하는 컨셉이 아니에요</h2>
+        <p class="sub">이미 작동하는 프로토타입입니다. 서울 실시간 도시데이터를 받아 '지금 뜨는 곳'에 실제 장소가 혼잡도와 함께 올라옵니다. 화면 속 '광화문·덕수궁'은 그 순간의 실제 데이터예요.</p>
+      </div>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>쓰는 법은 3초</h2>
+    <div class="steps">
+      <div class="step"><h3>목적지 입력</h3><p>가려는 곳이나 지역을 검색합니다.</p></div>
+      <div class="step"><h3>혼잡 · 대기 · 사진 확인</h3><p>지금 붐비는지, 얼마나 기다리는지, 현장이 어떤지 한눈에.</p></div>
+      <div class="step"><h3>붐비기 전에 움직이기</h3><p>지금 뜨는 곳으로 먼저, 붐비는 곳은 나중에.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="note">
+      <h2>왜 아직 이런 앱이 없을까요</h2>
+      <p>혼잡도는 지도앱이, 웨이팅은 예약앱이, 사진은 SNS가 따로 갖고 있어요. 게다가 위치 기반 실시간 사진 API는 몇 해 전 대부분 닫혔죠. 그래서 아무도 하나로 합치지 않았습니다. 눈치맵은 이 조각들을 '지금 여기'라는 한 화면에 모으는 시도예요.</p>
+    </div>
+    <div class="cta-row">
+      <button class="btn btn-primary interest-clone">👀 관심있어요</button>
+      <a class="btn btn-ghost" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fhyojunguy.github.io%2Fnunchi-map-landing%2F" target="_blank" rel="noopener">링크드인에 공유</a>
+    </div>
+    <div class="count" id="count2" aria-live="polite"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>눈치맵 · nunchi-map</div>
+    <span class="tag">© 2026 · 실험적 컨셉, 수요 검증 중입니다. 정식 서비스가 아니며 출시를 약속하지 않습니다.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var COUNTER_BASE = "https://api.counterapi.dev/v1/nunchimap-lp"; // swap here if needed
+  var KEY = "nunchimap_interested";
+  var countEls = [document.getElementById("count"), document.getElementById("count2")];
+  var mainBtn = document.getElementById("interest");
+  var cloneBtns = Array.prototype.slice.call(document.querySelectorAll(".interest-clone"));
+  var allBtns = [mainBtn].concat(cloneBtns).filter(Boolean);
+
+  function show(n){
+    if(typeof n !== "number" || isNaN(n)) return;
+    countEls.forEach(function(el){ if(el) el.innerHTML = "지금까지 <b>" + n.toLocaleString("ko-KR") + "명</b>이 관심을 눌렀어요"; });
+  }
+  function thanked(){
+    allBtns.forEach(function(b){ b.textContent = "관심 표현 완료 🙌 출시되면 알릴게요"; b.disabled = true; b.classList.remove("btn-primary"); b.classList.add("btn-ghost"); });
+  }
+
+  // best-effort load current count (read-only), never fabricate
+  try{
+    fetch(COUNTER_BASE + "/interest")
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){ if(d && typeof d.count === "number") show(d.count); })
+      .catch(function(){});
+  }catch(e){}
+
+  if(localStorage.getItem(KEY)) thanked();
+
+  function express(){
+    if(localStorage.getItem(KEY)){ thanked(); return; }
+    localStorage.setItem(KEY, "1");
+    thanked();
+    try{
+      fetch(COUNTER_BASE + "/interest/up")
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){ if(d && typeof d.count === "number") show(d.count); })
+        .catch(function(){}); // graceful: thank-you already shown
+    }catch(e){}
+  }
+  allBtns.forEach(function(b){ b.addEventListener("click", express); });
+})();
+</script>
+</body>
+</html>
